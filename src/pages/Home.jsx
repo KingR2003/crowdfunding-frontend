@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { getCrowdfundingContract } from "../blockchain/contract";
 import { ethers } from "ethers";
+import CategoryCard from "../components/CategoryCard";
 
 const Home = () => {
-  const [campaigns, setCampaigns] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [donationAmounts, setDonationAmounts] = useState({});
-  const [connectedWallet, setConnectedWallet] = useState("");
+  const [categoryCounts, setCategoryCounts] = useState({
+    'food donations': 0,
+    'schools': 0,
+    'healthcare': 0,
+    'startup': 0
+  });
 
   // ✅ Connect wallet & track changes
   const connectWallet = async () => {
@@ -15,7 +18,7 @@ const Home = () => {
         const accounts = await window.ethereum.request({
           method: "eth_requestAccounts",
         });
-        setConnectedWallet(accounts[0].toLowerCase());
+        // Wallet connected
       } catch (err) {
         console.error("Wallet connection failed", err);
       }
@@ -26,25 +29,25 @@ const Home = () => {
 
   useEffect(() => {
     if (window.ethereum?.selectedAddress) {
-      setConnectedWallet(window.ethereum.selectedAddress.toLowerCase());
+      // Wallet connected
     }
 
     // Listen to account change
     window.ethereum?.on("accountsChanged", (accounts) => {
       if (accounts.length > 0) {
-        setConnectedWallet(accounts[0].toLowerCase());
+        // Account changed
       } else {
-        setConnectedWallet("");
+        // Account disconnected
       }
     });
   }, []);
 
-  // ✅ Fetch valid campaigns
-  const fetchCampaigns = async () => {
+  // ✅ Fetch category counts only
+  const fetchCategoryCounts = async () => {
     try {
       const contract = getCrowdfundingContract();
       const count = await contract.campaignCount();
-      const campaignList = [];
+      const counts = { ...categoryCounts };
 
       for (let i = 1; i <= count; i++) {
         try {
@@ -59,158 +62,112 @@ const Home = () => {
             continue;
           }
 
-          campaignList.push({
-            id: i,
-            owner: campaign[0],
-            title: campaign[1],
-            description: campaign[2],
-            goal: parseFloat(ethers.utils.formatEther(campaign[3])),
-            deadline: parseInt(campaign[4]),
-            amountCollected: parseFloat(ethers.utils.formatEther(campaign[5])),
-            donors: campaign[6],
-          });
+          const category = campaign[3]; // category is now at index 3
+          
+          // Update category counts
+          if (counts.hasOwnProperty(category.toLowerCase())) {
+            counts[category.toLowerCase()]++;
+          }
         } catch (err) {
           console.warn(`Skipping campaign ${i}`, err);
         }
       }
 
-      setCampaigns(campaignList.reverse());
+      setCategoryCounts(counts);
     } catch (err) {
-      console.error("Error fetching campaigns:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDonate = async (id) => {
-    try {
-      const amount = donationAmounts[id];
-      if (!amount || parseFloat(amount) <= 0) {
-        return alert("Please enter a valid ETH amount");
-      }
-
-      const contract = getCrowdfundingContract();
-      const tx = await contract.donateToCampaign(id, {
-        value: ethers.utils.parseEther(amount),
-      });
-      await tx.wait();
-      alert("✅ Donation successful!");
-      setDonationAmounts({ ...donationAmounts, [id]: "" });
-      fetchCampaigns();
-    } catch (err) {
-      console.error("❌ Donation failed:", err);
-      alert("❌ Donation failed. See console for details.");
-    }
-  };
-
-  const handleWithdraw = async (id) => {
-    try {
-      const contract = getCrowdfundingContract();
-      const tx = await contract.withdrawFunds(id);
-      await tx.wait();
-      alert("✅ Funds withdrawn successfully!");
-      fetchCampaigns();
-    } catch (err) {
-      console.error("❌ Withdraw failed:", err);
-      alert("❌ Failed to withdraw. Are you the owner?");
-    }
-  };
-
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this campaign?")) return;
-
-    try {
-      const contract = getCrowdfundingContract();
-      const tx = await contract.deleteCampaign(id);
-      await tx.wait();
-      alert("🗑️ Campaign deleted successfully!");
-      fetchCampaigns();
-    } catch (err) {
-      console.error("❌ Delete failed:", err);
-      alert("❌ Failed to delete campaign.");
-    }
-  };
-
-  const handleViewDonors = async (id) => {
-    try {
-      const contract = getCrowdfundingContract();
-      const donors = await contract.getDonors(id);
-      alert(`🧑‍🤝‍🧑 Donors:\n${donors.join("\n")}`);
-    } catch (err) {
-      console.error("Failed to fetch donors", err);
-      alert("❌ Could not fetch donors.");
+      console.error("Error fetching category counts:", err);
     }
   };
 
   useEffect(() => {
-    fetchCampaigns();
+    fetchCategoryCounts();
   }, []);
 
+  const categories = [
+    {
+      category: "Food Donations",
+      icon: "🍽️",
+      description: "Help provide meals and food security to those in need. Support food banks, community kitchens, and hunger relief programs.",
+      gradient: "from-orange-500 to-red-500",
+      count: categoryCounts['food donations']
+    },
+    {
+      category: "Schools",
+      icon: "🏫",
+      description: "Support educational initiatives, school infrastructure, student programs, and learning resources for better education.",
+      gradient: "from-blue-500 to-indigo-500",
+      count: categoryCounts['schools']
+    },
+    {
+      category: "Healthcare",
+      icon: "🏥",
+      description: "Fund medical treatments, healthcare facilities, research projects, and health awareness programs for better community health.",
+      gradient: "from-green-500 to-teal-500",
+      count: categoryCounts['healthcare']
+    },
+    {
+      category: "Startup",
+      icon: "🚀",
+      description: "Invest in innovative business ideas, support entrepreneurs, and help bring creative solutions to market.",
+      gradient: "from-purple-500 to-pink-500",
+      count: categoryCounts['startup']
+    }
+  ];
+
   return (
-    <div className="max-w-6xl mx-auto mt-10 px-4 text-white">
-      {/* Hero */}
-      <div className="lux-gradient p-12 rounded-3xl mb-12 lux-shadow lux-border text-white flex flex-col md:flex-row justify-between items-center gap-8">
-        <div>
-          <h1 className="text-5xl font-extrabold mb-4 lux-gold drop-shadow-lg">🌍 Welcome to <span className="text-white">Chainraise</span></h1>
-          <p className="text-xl mb-8 text-white/90 font-medium">A decentralized crowdfunding platform powered by <span className="lux-gold">Ethereum</span> & UPI.</p>
-          <a
-            href="/create"
-            className="inline-block lux-bg-gold font-bold px-8 py-4 rounded-full shadow-xl text-lg hover:bg-yellow-300 transition"
-          >
-            🚀 Launch a Campaign
-          </a>
-        </div>
-        <div className="flex flex-col items-center">
-          <div className="w-40 h-40 rounded-full lux-card flex items-center justify-center text-6xl mb-4">💎</div>
-          <span className="text-lg text-white/80">Luxury for a cause</span>
+    <div className="relative z-10 max-w-6xl mx-auto mt-10 px-4 text-white">
+      {/* Page Header */}
+      <div className="text-center mb-16">
+        <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-12 mb-8">
+          <h1 className="text-5xl md:text-6xl font-extrabold mb-6 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent drop-shadow-2xl">
+            Explore Campaign Categories
+          </h1>
+          <p className="text-xl md:text-2xl text-white/80 max-w-3xl mx-auto leading-relaxed">
+            Choose a category that resonates with you and discover amazing campaigns that are making a difference
+          </p>
         </div>
       </div>
-      {/* Campaigns */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 mt-10">
-        {campaigns.map((c, idx) => (
-          <div key={idx} className="lux-card p-8 flex flex-col gap-4">
-            <h3 className="text-2xl font-bold lux-gold mb-2">{c.title}</h3>
-            <p className="text-white/90 mb-2">{c.description}</p>
-            <div className="flex justify-between items-center mb-2">
-              <span className="font-semibold">Goal:</span>
-              <span className="lux-gold font-bold">Ξ {c.goal}</span>
-            </div>
-            <div className="flex justify-between items-center mb-2">
-              <span className="font-semibold">Deadline:</span>
-              <span className="text-white/80">{new Date(Number(c.deadline) * 1000).toLocaleDateString()}</span>
-            </div>
-            <div className="flex justify-between items-center mb-4">
-              <span className="font-semibold">Raised:</span>
-              <span className="text-green-400 font-bold">Ξ {c.amountCollected}</span>
-            </div>
-            {/* Donate Option */}
-            <div className="flex gap-2 mb-2">
-              <input
-                type="number"
-                min="0.0001"
-                step="0.0001"
-                placeholder="ETH Amount"
-                className="flex-1 px-3 py-2 rounded bg-gray-800 text-white border border-gray-700 focus:outline-none"
-                value={donationAmounts[c.id] || ""}
-                onChange={e => setDonationAmounts({ ...donationAmounts, [c.id]: e.target.value })}
-                disabled={loading}
-              />
-              <button
-                onClick={() => handleDonate(c.id)}
-                className="lux-bg-gold px-4 py-2 rounded-full font-bold shadow hover:bg-yellow-300 transition"
-                disabled={loading}
-              >
-                Donate
-              </button>
-            </div>
-            <button
-              onClick={() => handleViewDonors(c.id)}
-              className="lux-bg-gold px-4 py-2 rounded-full font-bold shadow hover:bg-yellow-300 transition"
+
+      {/* Categories Section */}
+      <div className="mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {categories.map((cat, index) => (
+            <CategoryCard
+              key={index}
+              category={cat.category}
+              icon={cat.icon}
+              description={cat.description}
+              gradient={cat.gradient}
+              campaignCount={cat.count}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Call to Action */}
+      <div className="text-center py-16">
+        <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-12">
+          <h3 className="text-3xl md:text-4xl font-bold mb-6 bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
+            Ready to Make a Difference?
+          </h3>
+          <p className="text-white/80 mb-8 text-lg max-w-2xl mx-auto">
+            Choose a category that resonates with you and explore amazing campaigns
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href="/create"
+              className="inline-block bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-300 hover:to-orange-400 font-bold px-8 py-4 rounded-full shadow-2xl text-lg hover:shadow-yellow-500/25 transition-all duration-300 transform hover:scale-105 text-gray-900"
             >
-              View Donors
-            </button>
+              🚀 Create Your Campaign
+            </a>
+            <a
+              href="#categories"
+              className="inline-block bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 font-bold px-8 py-4 rounded-full shadow-xl text-lg transition-all duration-300 transform hover:scale-105"
+            >
+              🔍 Browse Categories
+            </a>
           </div>
-        ))}
+        </div>
       </div>
     </div>
   );
