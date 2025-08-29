@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const CategoryCard = ({ category, icon, description, gradient, campaignCount = 0 }) => {
+const CategoryCard = ({ category, icon, description, gradient, campaignCount = 0, image = null }) => {
   const getCategoryUrl = (cat) => {
     return cat.toLowerCase().replace(/\s+/g, '-');
   };
@@ -14,10 +14,24 @@ const CategoryCard = ({ category, icon, description, gradient, campaignCount = 0
         
         {/* Backdrop Blur Container */}
         <div className="relative z-10 bg-white/10 backdrop-blur-md border border-white/20 p-8 h-full">
-          {/* Icon */}
-          <div className="text-6xl mb-6 text-center group-hover:scale-110 transition-transform duration-300">
-            {icon}
-          </div>
+          {/* Category Image (if provided) */}
+          {image && (
+            <div className="relative h-64 overflow-hidden rounded-2xl mb-6">
+              <img
+                src={image}
+                alt={`${category} category`}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+              />
+              <div className="absolute inset-0 bg-black/20"></div>
+            </div>
+          )}
+          
+          {/* Icon - only show if icon exists */}
+          {icon && (
+            <div className="text-6xl mb-6 text-center group-hover:scale-110 transition-transform duration-300">
+              {icon}
+            </div>
+          )}
           
           {/* Title */}
           <h3 className="text-2xl font-bold text-white mb-4 text-center group-hover:text-yellow-200 transition-colors duration-300">

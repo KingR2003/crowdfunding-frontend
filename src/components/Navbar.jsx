@@ -1,20 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useWallet } from "../context/WalletContext";
+import { useUser } from "../context/UserContext";
 
 const Navbar = () => {
-  const [isLoggedIn, setIsLoggedIn] = React.useState(localStorage.getItem("userLoggedIn"));
   const [showWalletDetails, setShowWalletDetails] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const navigate = useNavigate();
   const { account, balance, network, chainId, isConnected, connectionTime, walletType, connectWallet, disconnectWallet } = useWallet();
+  const { user, isLoggedIn, logout } = useUser();
   const walletDropdownRef = useRef(null);
-
-  React.useEffect(() => {
-    const onStorage = () => setIsLoggedIn(localStorage.getItem("userLoggedIn"));
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
 
   // Click outside handler for wallet dropdown
   useEffect(() => {
@@ -45,8 +40,7 @@ const Navbar = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("userLoggedIn");
-    setIsLoggedIn(null);
+    logout();
     navigate("/login");
   };
 
@@ -71,6 +65,10 @@ const Navbar = () => {
           <Link to="/create" className="text-white/90 hover:text-yellow-400 transition-colors duration-300 font-medium">Create Campaign</Link>
           <Link to="/donors" className="text-white/90 hover:text-yellow-400 transition-colors duration-300 font-medium">Donors</Link>
           <Link to="/faq" className="text-white/90 hover:text-yellow-400 transition-colors duration-300 font-medium">FAQ</Link>
+          <Link to="/news" className="text-white/90 hover:text-yellow-400 transition-colors duration-300 font-medium relative">
+            News
+            <span className="absolute -top-2 -right-2 w-3 h-3 bg-red-500 rounded-full animate-pulse"></span>
+          </Link>
         </div>
 
         {/* Right side: wallet + login */}
@@ -176,8 +174,14 @@ const Navbar = () => {
 
           {isLoggedIn ? (
             <>
+              <Link
+                to="/profile"
+                className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 px-6 py-3 rounded-full text-white font-bold shadow-lg transition-all duration-300 hover:scale-105"
+              >
+                Profile
+              </Link>
               <span className="text-green-400 text-sm hidden sm:inline font-medium">
-                {isLoggedIn}
+                {user?.name || user?.email}
               </span>
               <button
                 onClick={handleLogout}

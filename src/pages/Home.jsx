@@ -2,6 +2,10 @@ import React, { useEffect, useState } from "react";
 import { getCrowdfundingContract } from "../blockchain/contract";
 import { ethers } from "ethers";
 import CategoryCard from "../components/CategoryCard";
+import foodImage from "../assets/food.jpg";
+import schoolImage from "../assets/school.jpg";
+import healthcareImage from "../assets/healthcare.jpg";
+import startupImage from "../assets/startup.jpg";
 
 const Home = () => {
   const [categoryCounts, setCategoryCounts] = useState({
@@ -86,31 +90,35 @@ const Home = () => {
   const categories = [
     {
       category: "Food Donations",
-      icon: "🍽️",
+      icon: "",
       description: "Help provide meals and food security to those in need. Support food banks, community kitchens, and hunger relief programs.",
       gradient: "from-orange-500 to-red-500",
-      count: categoryCounts['food donations']
+      count: categoryCounts['food donations'],
+      image: foodImage
     },
     {
       category: "Schools",
-      icon: "🏫",
+      icon: "",
       description: "Support educational initiatives, school infrastructure, student programs, and learning resources for better education.",
       gradient: "from-blue-500 to-indigo-500",
-      count: categoryCounts['schools']
+      count: categoryCounts['schools'],
+      image: schoolImage
     },
     {
       category: "Healthcare",
-      icon: "🏥",
+      icon: "",
       description: "Fund medical treatments, healthcare facilities, research projects, and health awareness programs for better community health.",
       gradient: "from-green-500 to-teal-500",
-      count: categoryCounts['healthcare']
+      count: categoryCounts['healthcare'],
+      image: healthcareImage
     },
     {
       category: "Startup",
-      icon: "🚀",
+      icon: "",
       description: "Invest in innovative business ideas, support entrepreneurs, and help bring creative solutions to market.",
       gradient: "from-purple-500 to-pink-500",
-      count: categoryCounts['startup']
+      count: categoryCounts['startup'],
+      image: startupImage
     }
   ];
 
@@ -130,7 +138,7 @@ const Home = () => {
 
       {/* Categories Section */}
       <div className="mb-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {categories.map((cat, index) => (
             <CategoryCard
               key={index}
@@ -139,6 +147,7 @@ const Home = () => {
               description={cat.description}
               gradient={cat.gradient}
               campaignCount={cat.count}
+              image={cat.image}
             />
           ))}
         </div>
