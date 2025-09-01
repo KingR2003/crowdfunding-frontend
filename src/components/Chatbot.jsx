@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 
-const botAvatar = "https://ui-avatars.com/api/?name=Bot&background=ffd700&color=2d1846&rounded=true";
-const userAvatar = "https://ui-avatars.com/api/?name=You&background=6d28d9&color=fff&rounded=true";
+const botAvatar = "https://ui-avatars.com/api/?name=Bot&background=3b82f6&color=ffffff&rounded=true";
+const userAvatar = "https://ui-avatars.com/api/?name=You&background=1d4ed8&color=ffffff&rounded=true";
 
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
@@ -375,28 +375,28 @@ Or be more specific with your question! I'm here to help make crowdfunding easy 
     <div>
       {/* Toggle Button */}
       <button
-        className="fixed bottom-4 right-4 bg-gradient-to-r from-yellow-400 via-purple-700 to-indigo-900 text-white px-6 py-3 rounded-full shadow-lg z-50 lux-shadow lux-border font-bold text-lg transition-transform duration-300 hover:scale-105"
+        className="fixed bottom-4 right-4 bg-gradient-to-r from-blue-400 to-blue-600 text-white px-6 py-3 rounded-full shadow-lg z-50 theme-shadow-primary font-bold text-lg transition-transform duration-300 hover:scale-105 hover:from-blue-300 hover:to-blue-500"
         onClick={toggleChat}
-        style={{ boxShadow: open ? '0 0 0 4px #ffd70055' : undefined }}
+        style={{ boxShadow: open ? '0 0 0 4px rgba(59, 130, 246, 0.3)' : undefined }}
       >
         {isTyping ? "🤔" : "💬"} {isTyping ? "Thinking..." : "Chat"}
       </button>
 
       {/* Chatbox */}
       {open && (
-        <div className="fixed bottom-24 right-4 w-96 lux-gradient text-white p-6 rounded-2xl lux-shadow lux-border z-50 animate-fade-in flex flex-col" style={{ minHeight: 500 }}>
+        <div className="fixed bottom-24 right-4 w-96 theme-bg-card backdrop-blur-md theme-border-secondary border rounded-2xl theme-shadow-primary z-50 animate-fade-in flex flex-col" style={{ minHeight: 500 }}>
           {/* Header */}
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-yellow-400">
+          <div className="flex items-center justify-between mb-4 pb-2 border-b theme-border-secondary">
             <div className="flex items-center space-x-2">
-              <img src={botAvatar} alt="Bot" className="w-8 h-8 rounded-full border-2 border-yellow-400" />
+              <img src={botAvatar} alt="Bot" className="w-8 h-8 rounded-full border-2 border-blue-400" />
               <div>
-                <div className="font-bold text-yellow-400">Chainraise AI</div>
-                <div className="text-xs text-gray-300">Crowdfunding Assistant</div>
+                <div className="font-bold text-blue-400">Chainraise AI</div>
+                <div className="text-xs theme-text-secondary">Crowdfunding Assistant</div>
               </div>
             </div>
             <button 
               onClick={toggleChat}
-              className="text-gray-400 hover:text-white text-xl"
+              className="theme-text-secondary hover:theme-text-primary text-xl transition-colors"
             >
               ✕
             </button>
@@ -406,27 +406,27 @@ Or be more specific with your question! I'm here to help make crowdfunding easy 
           <div className="h-80 overflow-y-auto mb-4 flex flex-col gap-3 pr-2">
             {messages.map((msg, i) => (
               <div key={i} className={`flex items-end gap-2 ${msg.from === "user" ? "justify-end" : "justify-start"}`}>
-                {msg.from === "bot" && <img src={botAvatar} alt="Bot" className="w-8 h-8 rounded-full border-2 border-yellow-400" />}
+                {msg.from === "bot" && <img src={botAvatar} alt="Bot" className="w-8 h-8 rounded-full border-2 border-blue-400" />}
                 <div className={`px-4 py-2 rounded-2xl max-w-[75%] text-sm font-medium shadow-md ${
                   msg.from === "user" 
-                    ? "bg-purple-700 text-white lux-border" 
-                    : "bg-yellow-400 text-purple-900 lux-border"
+                    ? "bg-gradient-to-r from-blue-400 to-blue-600 text-white theme-border-secondary border" 
+                    : "theme-bg-secondary theme-text-primary theme-border-secondary border"
                 }`}>
                   {msg.text}
                 </div>
-                {msg.from === "user" && <img src={userAvatar} alt="You" className="w-8 h-8 rounded-full border-2 border-purple-700" />}
+                {msg.from === "user" && <img src={userAvatar} alt="You" className="w-8 h-8 rounded-full border-2 border-blue-600" />}
               </div>
             ))}
             
             {/* Typing indicator */}
             {isTyping && (
               <div className="flex items-end gap-2">
-                <img src={botAvatar} alt="Bot" className="w-8 h-8 rounded-full border-2 border-yellow-400" />
-                <div className="bg-yellow-400 text-purple-900 px-4 py-2 rounded-2xl lux-border">
+                <img src={botAvatar} alt="Bot" className="w-8 h-8 rounded-full border-2 border-blue-400" />
+                <div className="theme-bg-secondary theme-text-primary px-4 py-2 rounded-2xl theme-border-secondary border">
                   <div className="flex space-x-1">
-                    <div className="w-2 h-2 bg-purple-900 rounded-full animate-bounce"></div>
-                    <div className="w-2 h-2 bg-purple-900 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
-                    <div className="w-2 h-2 bg-purple-900 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                    <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"></div>
+                    <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                    <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
                   </div>
                 </div>
               </div>
@@ -438,13 +438,13 @@ Or be more specific with your question! I'm here to help make crowdfunding easy 
           {/* Quick Questions */}
           {messages.length === 1 && (
             <div className="mb-4">
-              <div className="text-xs text-gray-300 mb-2">Quick Questions:</div>
+              <div className="text-xs theme-text-secondary mb-2">Quick Questions:</div>
               <div className="flex flex-wrap gap-2">
                 {quickQuestions.map((question, index) => (
                   <button
                     key={index}
                     onClick={() => handleQuickQuestion(question)}
-                    className="text-xs bg-gray-800 hover:bg-gray-700 px-3 py-1 rounded-full border border-gray-600 transition-colors"
+                    className="text-xs theme-bg-secondary hover:theme-bg-tertiary px-3 py-1 rounded-full theme-border-secondary border theme-text-primary transition-colors"
                   >
                     {question}
                   </button>
@@ -459,14 +459,14 @@ Or be more specific with your question! I'm here to help make crowdfunding easy 
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleUserInput()}
-              className="flex-1 px-4 py-3 rounded-xl bg-gray-900 border-2 border-purple-700 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 transition text-sm"
+              className="flex-1 px-4 py-3 rounded-xl theme-bg-secondary theme-border-secondary border theme-text-primary focus:outline-none focus:ring-2 focus:ring-blue-400 transition text-sm placeholder-theme-text-muted"
               placeholder="Ask about crowdfunding, crypto, or our platform..."
               disabled={isTyping}
             />
             <button 
               onClick={handleUserInput} 
               disabled={isTyping || !input.trim()}
-              className="bg-yellow-400 text-purple-900 px-5 py-3 rounded-xl font-bold shadow-md hover:bg-yellow-300 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-gradient-to-r from-blue-400 to-blue-600 text-white px-5 py-3 rounded-xl font-bold shadow-md hover:from-blue-300 hover:to-blue-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               ➤
             </button>

@@ -10,8 +10,8 @@ let contract;
 
 export const initBlockchain = async () => {
   if (window.ethereum) {
-    provider = new ethers.BrowserProvider(window.ethereum);
-    signer = await provider.getSigner();
+    provider = new ethers.providers.Web3Provider(window.ethereum);
+    signer = provider.getSigner();
     contract = new ethers.Contract(CONTRACT_ADDRESS, Crowdfunding.abi, signer);
     return true;
   } else {
@@ -27,7 +27,7 @@ export const createCampaign = async (title, desc, goal, deadline) => {
 
 export const donateToCampaign = async (id, amountEth) => {
   const tx = await contract.donateToCampaign(id, {
-    value: ethers.parseEther(amountEth.toString())
+    value: ethers.utils.parseEther(amountEth.toString())
   });
   await tx.wait();
 };

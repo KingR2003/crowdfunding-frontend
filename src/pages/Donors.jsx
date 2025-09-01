@@ -101,16 +101,15 @@ const Donors = () => {
             }
           });
         } catch (err) {
-          console.log(`Error fetching campaign ${i}:`, err);
+          console.warn(`Skipping campaign ${i}`, err);
         }
       }
 
-      // Convert Map to array
-      const donorDetails = Array.from(allDonors.values());
-      setDonors(donorDetails);
+      setDonors(Array.from(allDonors.values()));
+      setFilteredDonors(Array.from(allDonors.values()));
     } catch (err) {
-      setError('Failed to fetch donors. Please make sure your wallet is connected.');
       console.error('Error fetching donors:', err);
+      setError('Failed to fetch donors. Please try again.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -119,10 +118,11 @@ const Donors = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="lux-card p-8 text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-lux-gold mx-auto mb-4"></div>
-          <p className="text-xl text-lux-gold">Loading donors...</p>
+      <div className="relative z-10 max-w-7xl mx-auto mt-16 p-10 theme-text-primary">
+        <div className="text-center py-20">
+          <div className="text-6xl mb-4 animate-spin">🔄</div>
+          <h3 className="text-2xl font-bold theme-text-primary mb-2">Loading Donors...</h3>
+          <p className="theme-text-secondary">Fetching donor information from the blockchain</p>
         </div>
       </div>
     );
@@ -130,12 +130,14 @@ const Donors = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="lux-card p-8 text-center">
-          <p className="text-red-400 text-xl mb-4">{error}</p>
-          <button 
+      <div className="relative z-10 max-w-7xl mx-auto mt-16 p-10 theme-text-primary">
+        <div className="text-center py-20">
+          <div className="text-6xl mb-4">⚠️</div>
+          <h3 className="text-2xl font-bold theme-text-primary mb-2">Error Loading Donors</h3>
+          <p className="theme-text-secondary mb-4">{error}</p>
+          <button
             onClick={fetchDonors}
-            className="lux-bg-gold hover:bg-yellow-300 px-6 py-3 rounded-xl font-bold shadow-md transition"
+            className="bg-gradient-to-r from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:from-blue-300 hover:to-blue-500 transition-all duration-300"
           >
             Try Again
           </button>
@@ -145,20 +147,20 @@ const Donors = () => {
   }
 
   return (
-    <div className="min-h-screen p-8">
-      <div className="max-w-6xl mx-auto">
+    <div className="relative z-10 max-w-7xl mx-auto mt-16 p-10 theme-text-primary">
+      <div className="theme-bg-card backdrop-blur-md theme-border-secondary border rounded-3xl p-10 theme-shadow-primary">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-extrabold lux-gold mb-4 tracking-wide drop-shadow-lg">
+          <h1 className="text-5xl font-extrabold bg-gradient-to-r from-blue-400 via-blue-500 to-blue-600 bg-clip-text text-transparent mb-4 tracking-wide drop-shadow-lg">
             Our Generous Donors
           </h1>
-          <p className="text-xl text-gray-300 max-w-2xl mx-auto mb-6">
+          <p className="text-xl theme-text-secondary max-w-2xl mx-auto mb-6">
             Meet the amazing community members who are making a difference across all categories through blockchain-powered crowdfunding
           </p>
           <button
             onClick={fetchDonors}
             disabled={refreshing}
-            className="lux-bg-gold hover:bg-yellow-300 disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-bold shadow-md transition flex items-center mx-auto space-x-2"
+            className="bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-300 hover:to-blue-500 disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-bold shadow-md transition flex items-center mx-auto space-x-2 text-white"
           >
             <span className={refreshing ? 'animate-spin' : ''}>🔄</span>
             <span>{refreshing ? 'Refreshing...' : 'Refresh Data'}</span>
@@ -166,24 +168,24 @@ const Donors = () => {
         </div>
 
         {/* Search and Filter */}
-        <div className="lux-card p-6 mb-8">
+        <div className="theme-bg-secondary backdrop-blur-sm theme-border-secondary border rounded-2xl p-6 mb-8">
           <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
             <div className="flex-1 max-w-md">
-              <label className="block text-sm font-medium text-gray-300 mb-2">Search Donors</label>
+              <label className="block text-sm font-medium theme-text-secondary mb-2">Search Donors</label>
               <input
                 type="text"
                 placeholder="Search by wallet address..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-lux-gold focus:ring-2 focus:ring-lux-gold focus:ring-opacity-50"
+                className="w-full px-4 py-2 theme-bg-tertiary theme-border-secondary border rounded-lg theme-text-primary placeholder-theme-text-muted focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50"
               />
             </div>
             <div className="flex items-center space-x-4">
-              <label className="block text-sm font-medium text-gray-300">Sort by:</label>
+              <label className="block text-sm font-medium theme-text-secondary">Sort by:</label>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-lux-gold focus:ring-2 focus:ring-lux-gold focus:ring-opacity-50"
+                className="px-4 py-2 theme-bg-tertiary theme-border-secondary border rounded-lg theme-text-primary focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50"
               >
                 <option value="campaigns">Most Active</option>
                 <option value="name">Alphabetical</option>
@@ -191,7 +193,7 @@ const Donors = () => {
             </div>
           </div>
           <div className="mt-4 text-center">
-            <span className="text-sm text-gray-400">
+            <span className="text-sm theme-text-muted">
               Showing {filteredDonors.length} of {donors.length} total donors
               {searchTerm && ` for "${searchTerm}"`}
             </span>
@@ -200,65 +202,65 @@ const Donors = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
-          <div className="lux-card p-6 text-center">
-            <div className="text-4xl font-bold lux-gold mb-2">{filteredDonors.length}</div>
-            <div className="text-gray-300">Total Donors</div>
+          <div className="theme-bg-secondary backdrop-blur-sm theme-border-secondary border rounded-2xl p-6 text-center">
+            <div className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent mb-2">{filteredDonors.length}</div>
+            <div className="theme-text-secondary">Total Donors</div>
           </div>
-          <div className="lux-card p-6 text-center">
-            <div className="text-4xl font-bold lux-gold mb-2">
+          <div className="theme-bg-secondary backdrop-blur-sm theme-border-secondary border rounded-2xl p-6 text-center">
+            <div className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent mb-2">
               {filteredDonors.reduce((sum, donor) => sum + donor.campaigns, 0)}
             </div>
-            <div className="text-gray-300">Total Contributions</div>
+            <div className="theme-text-secondary">Total Contributions</div>
           </div>
-          <div className="lux-card p-6 text-center">
-            <div className="text-4xl font-bold lux-gold mb-2">
+          <div className="theme-bg-secondary backdrop-blur-sm theme-border-secondary border rounded-2xl p-6 text-center">
+            <div className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent mb-2">
               {filteredDonors.length > 0 ? Math.round(filteredDonors.reduce((sum, donor) => sum + donor.campaigns, 0) / filteredDonors.length * 10) / 10 : 0}
             </div>
-            <div className="text-gray-300">Avg. Campaigns per Donor</div>
+            <div className="theme-text-secondary">Avg. Campaigns per Donor</div>
           </div>
-          <div className="lux-card p-6 text-center">
-            <div className="text-4xl font-bold lux-gold mb-2">
+          <div className="theme-bg-secondary backdrop-blur-sm theme-border-secondary border rounded-2xl p-6 text-center">
+            <div className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent mb-2">
               {new Set(filteredDonors.flatMap(donor => donor.categories)).size}
             </div>
-            <div className="text-gray-300">Categories Supported</div>
+            <div className="theme-text-secondary">Categories Supported</div>
           </div>
         </div>
 
         {/* Donors Grid */}
         {filteredDonors.length === 0 ? (
-          <div className="lux-card p-12 text-center">
+          <div className="theme-bg-secondary backdrop-blur-sm theme-border-secondary border rounded-2xl p-12 text-center">
             <div className="text-6xl mb-4">🔍</div>
-            <h3 className="text-2xl font-bold lux-gold mb-2">
+            <h3 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent mb-2">
               {donors.length === 0 ? 'No Donors Yet' : 'No Donors Found'}
             </h3>
-            <p className="text-gray-300">
+            <p className="theme-text-secondary">
               {donors.length === 0 ? 'Be the first to make a difference!' : 'Try adjusting your search criteria.'}
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredDonors.map((donor, index) => (
-              <div key={donor.address} className="lux-card p-6 hover:scale-105 transition-all duration-300 cursor-pointer">
+              <div key={donor.address} className="theme-bg-secondary backdrop-blur-sm theme-border-secondary border rounded-2xl p-6 hover:scale-105 transition-all duration-300 cursor-pointer">
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-lux-gold to-yellow-400 rounded-full flex items-center justify-center text-2xl font-bold text-gray-900">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-2xl font-bold text-white">
                     {donor.shortAddress.charAt(0).toUpperCase()}
                   </div>
                   <div className="text-right">
-                    <div className="text-sm text-gray-400">Campaigns</div>
-                    <div className="text-xl font-bold lux-gold">{donor.campaigns}</div>
+                    <div className="text-sm theme-text-muted">Campaigns</div>
+                    <div className="text-xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">{donor.campaigns}</div>
                   </div>
                 </div>
                 
                 <div className="mb-4">
-                  <div className="text-sm text-gray-400 mb-1">Wallet Address</div>
-                  <div className="font-mono text-sm bg-gray-800 p-2 rounded-lg break-all">
+                  <div className="text-sm theme-text-muted mb-1">Wallet Address</div>
+                  <div className="font-mono text-sm theme-bg-tertiary p-2 rounded-lg break-all theme-text-primary">
                     {donor.address}
                   </div>
                 </div>
 
                 {/* Categories Supported */}
                 <div className="mb-4">
-                  <div className="text-sm text-gray-400 mb-2">Categories Supported</div>
+                  <div className="text-sm theme-text-muted mb-2">Categories Supported</div>
                   <div className="flex flex-wrap gap-2">
                     {donor.categories.map((cat, idx) => (
                       <span key={idx} className="px-2 py-1 bg-blue-500/20 text-blue-400 text-xs rounded-full">
@@ -269,22 +271,22 @@ const Donors = () => {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <div className="text-sm text-gray-400">
+                  <div className="text-sm theme-text-muted">
                     Donor #{index + 1}
                   </div>
                   <div className="flex space-x-2">
                     {donor.campaigns >= 3 && (
-                      <span className="px-2 py-1 bg-lux-gold text-gray-900 text-xs font-bold rounded-full">
+                      <span className="px-2 py-1 bg-gradient-to-r from-blue-400 to-blue-600 text-white text-xs font-bold rounded-full">
                         🏆 VIP
                       </span>
                     )}
                     {donor.campaigns >= 5 && (
-                      <span className="px-2 py-1 bg-purple-500 text-white text-xs font-bold rounded-full">
+                      <span className="px-2 py-1 bg-gradient-to-r from-purple-400 to-purple-600 text-white text-xs font-bold rounded-full">
                         💎 Diamond
                       </span>
                     )}
                     {donor.categories.length >= 3 && (
-                      <span className="px-2 py-1 bg-green-500 text-white text-xs font-bold rounded-full">
+                      <span className="px-2 py-1 bg-gradient-to-r from-green-400 to-green-600 text-white text-xs font-bold rounded-full">
                         🌟 Multi-Category
                       </span>
                     )}
@@ -297,16 +299,16 @@ const Donors = () => {
 
         {/* Footer */}
         <div className="text-center mt-16">
-          <div className="lux-card p-8">
-            <h3 className="text-2xl font-bold lux-gold mb-4">Join Our Community</h3>
-            <p className="text-gray-300 mb-6">
+          <div className="theme-bg-secondary backdrop-blur-sm theme-border-secondary border rounded-2xl p-8">
+            <h3 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent mb-4">Join Our Community</h3>
+            <p className="theme-text-secondary mb-6">
               Every donation makes a difference across all categories. Connect your wallet and start supporting amazing projects today!
             </p>
             <div className="flex justify-center space-x-4">
-              <button className="lux-bg-gold hover:bg-yellow-300 px-8 py-3 rounded-xl font-bold shadow-md transition">
+              <button className="bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-300 hover:to-blue-500 px-8 py-3 rounded-xl font-bold shadow-md transition text-white">
                 Connect Wallet
               </button>
-              <a href="/" className="bg-gray-700 hover:bg-gray-600 px-8 py-3 rounded-xl font-bold shadow-md transition">
+              <a href="/" className="theme-bg-tertiary hover:theme-bg-secondary theme-border-secondary border px-8 py-3 rounded-xl font-bold shadow-md transition">
                 Browse Categories
               </a>
             </div>

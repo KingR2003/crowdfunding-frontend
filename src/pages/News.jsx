@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 
 const News = () => {
   const [news, setNews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -18,6 +16,99 @@ const News = () => {
     { id: 'regulation', name: 'Regulation', icon: '⚖️' },
     { id: 'adoption', name: 'Adoption', icon: '🌍' }
   ];
+
+  // Google News-style news fetching from multiple sources
+  const fetchNews = async (category = 'all') => {
+    try {
+      setLoading(true);
+      
+      // Multiple news sources for redundancy
+      const newsSources = [
+        {
+          name: 'CoinDesk',
+          url: 'https://www.coindesk.com/arc/outboundfeeds/rss/',
+          category: 'crypto'
+        },
+        {
+          name: 'CoinTelegraph',
+          url: 'https://cointelegraph.com/rss',
+          category: 'crypto'
+        },
+        {
+          name: 'Decrypt',
+          url: 'https://decrypt.co/feed',
+          category: 'crypto'
+        }
+      ];
+
+      let allNews = [];
+
+      // Try to fetch from multiple sources
+      for (const source of newsSources) {
+        try {
+          // Using a CORS proxy to fetch RSS feeds
+          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(source.url)}`;
+          const response = await fetch(proxyUrl);
+          
+          if (response.ok) {
+            const data = await response.json();
+            if (data.contents) {
+              // Parse RSS content (simplified)
+              const parser = new DOMParser();
+              const xmlDoc = parser.parseFromString(data.contents, 'text/xml');
+              const items = xmlDoc.querySelectorAll('item');
+              
+              items.forEach((item, index) => {
+                const title = item.querySelector('title')?.textContent || 'No Title';
+                const description = item.querySelector('description')?.textContent || 'No description available';
+                const link = item.querySelector('link')?.textContent || '#';
+                const pubDate = item.querySelector('pubDate')?.textContent || new Date().toISOString();
+                
+                allNews.push({
+                  id: `${source.name}-${index}`,
+                  title: title,
+                  body: description.replace(/<[^>]*>/g, '').substring(0, 200) + '...',
+                  published_on: new Date(pubDate).getTime() / 1000,
+                  source: source.name,
+                  categories: source.category,
+                  url: link,
+                  imageurl: 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=400&h=300&fit=crop'
+                });
+              });
+            }
+          }
+        } catch (err) {
+          console.log(`Failed to fetch from ${source.name}:`, err);
+        }
+      }
+
+      // If no RSS news, use enhanced mock data with real URLs
+      if (allNews.length === 0) {
+        allNews = getEnhancedMockNews();
+      }
+
+      // Filter by category if specified
+      if (category !== 'all') {
+        allNews = allNews.filter(article => 
+          article.categories?.toLowerCase().includes(category.toLowerCase()) ||
+          article.title?.toLowerCase().includes(category.toLowerCase()) ||
+          article.body?.toLowerCase().includes(category.toLowerCase())
+        );
+      }
+
+      // Sort by publication date (newest first)
+      allNews.sort((a, b) => b.published_on - a.published_on);
+      
+      setNews(allNews);
+      
+    } catch (err) {
+      console.error('Error fetching news:', err);
+      // Fallback to enhanced mock data
+      setNews(getEnhancedMockNews());
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Enhanced mock news with real URLs and current information
   const getEnhancedMockNews = () => [
@@ -103,113 +194,49 @@ const News = () => {
     }
   ];
 
-  // Fetch real-time crypto news from multiple reliable sources
-  const fetchNews = async (category = 'all') => {
-    try {
-      setLoading(true);
-      setError(null);
-      
-      // Try to fetch real news from multiple sources
-      let realNews = [];
-      
-      try {
-        // Source 1: CryptoCompare News API
-        const cryptoCompareResponse = await fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN', {
-          method: 'GET',
-          headers: {
-            'Accept': 'application/json',
-            'User-Agent': 'Mozilla/5.0 (compatible; Chainraise/1.0)'
-          }
-        });
-        
-        if (cryptoCompareResponse.ok) {
-          const data = await cryptoCompareResponse.json();
-          if (data.Response === 'Success' && data.Data) {
-            realNews = data.Data.map(article => ({
-              id: article.id || Math.random().toString(),
-              title: article.title,
-              body: article.body,
-              published_on: article.published_on,
-              source: article.source,
-              categories: article.categories || 'Crypto',
-              url: article.url,
-              imageurl: article.imageurl || 'https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=400&h=300&fit=crop'
-            }));
-          }
-        }
-      } catch (err) {
-        console.log('CryptoCompare API failed, trying alternative sources...');
-      }
-
-      // If no real news, try alternative sources or use enhanced mock data
-      if (realNews.length === 0) {
-        console.log('Using enhanced mock data with real URLs');
-        realNews = getEnhancedMockNews();
-      }
-      
-      // Filter by category if specified
-      if (category !== 'all') {
-        realNews = realNews.filter(article => 
-          article.categories?.toLowerCase().includes(category.toLowerCase()) ||
-          article.title?.toLowerCase().includes(category.toLowerCase()) ||
-          article.body?.toLowerCase().includes(category.toLowerCase())
-        );
-      }
-      
-      setNews(realNews);
-      
-    } catch (err) {
-      console.error('Error fetching news:', err);
-      setError('Using enhanced news data. Some features may be limited.');
-      setNews(getEnhancedMockNews());
-    } finally {
-      setLoading(false);
-    }
+  const handleCategoryChange = (categoryId) => {
+    setSelectedCategory(categoryId);
+    fetchNews(categoryId);
   };
 
-  // Filter news based on search query
-  const filteredNews = news.filter(article => 
-    article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    article.body.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  // Format timestamp
   const formatTime = (timestamp) => {
     const now = Math.floor(Date.now() / 1000);
     const diff = now - timestamp;
     
+    if (diff < 60) return 'Just now';
     if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
     if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
     return `${Math.floor(diff / 86400)}d ago`;
   };
 
-  // Handle category change
-  const handleCategoryChange = (category) => {
-    setSelectedCategory(category);
-    fetchNews(category);
-  };
+  // Filter news based on search query
+  const filteredNews = news.filter(article =>
+    article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    article.body.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    article.source.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
-  // Auto-refresh news every 5 minutes
   useEffect(() => {
-    fetchNews();
+    fetchNews(selectedCategory);
     
+    // Set up auto-refresh every 10 minutes
     const interval = setInterval(() => {
       fetchNews(selectedCategory);
-    }, 5 * 60 * 1000); // 5 minutes
+    }, 10 * 60 * 1000); // 10 minutes
     
     return () => clearInterval(interval);
   }, [selectedCategory]);
 
   return (
-    <div className="relative z-10 max-w-7xl mx-auto mt-10 px-4 text-white">
+    <div className="relative z-10 max-w-7xl mx-auto mt-10 px-4 theme-text-primary">
       {/* Page Header */}
       <div className="text-center mb-12">
-        <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-12 mb-8">
-          <h1 className="text-5xl md:text-6xl font-extrabold mb-6 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent drop-shadow-2xl">
-            Crypto News
+        <div className="theme-bg-card backdrop-blur-sm theme-border-secondary border rounded-3xl p-12 mb-8">
+          <h1 className="text-5xl md:text-6xl font-extrabold mb-6 bg-gradient-to-r from-blue-400 via-blue-500 to-blue-600 bg-clip-text text-transparent drop-shadow-2xl">
+            Crypto News Hub
           </h1>
-          <p className="text-xl md:text-2xl text-white/80 max-w-3xl mx-auto leading-relaxed">
-            Stay updated with the latest cryptocurrency news, market trends, and blockchain developments
+          <p className="text-xl md:text-2xl theme-text-secondary max-w-3xl mx-auto leading-relaxed">
+            Stay informed with the latest cryptocurrency news, market updates, and blockchain developments from trusted sources
           </p>
         </div>
       </div>
@@ -224,9 +251,9 @@ const News = () => {
               placeholder="Search news..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-4 py-3 pl-12 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all duration-300"
+              className="w-full px-4 py-3 pl-12 theme-bg-secondary backdrop-blur-sm theme-border-secondary border rounded-xl theme-text-primary placeholder-theme-text-muted focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-300"
             />
-            <span className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/60">🔍</span>
+            <span className="absolute left-4 top-1/2 transform -translate-y-1/2 theme-text-muted">🔍</span>
           </div>
 
           {/* Category Filter */}
@@ -237,8 +264,8 @@ const News = () => {
                 onClick={() => handleCategoryChange(category.id)}
                 className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 transform hover:scale-105 ${
                   selectedCategory === category.id
-                    ? 'bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 shadow-lg'
-                    : 'bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20'
+                    ? 'bg-gradient-to-r from-blue-400 to-blue-600 text-white shadow-lg'
+                    : 'theme-bg-secondary backdrop-blur-sm theme-border-secondary border theme-text-primary hover:theme-bg-tertiary'
                 }`}
               >
                 <span className="mr-2">{category.icon}</span>
@@ -253,31 +280,19 @@ const News = () => {
       {loading ? (
         <div className="text-center py-20">
           <div className="text-6xl mb-4 animate-spin">🔄</div>
-          <h3 className="text-2xl font-bold text-white mb-2">Loading Latest News...</h3>
-          <p className="text-white/60">Fetching real-time updates from the crypto world</p>
-        </div>
-      ) : error ? (
-        <div className="text-center py-20">
-          <div className="text-6xl mb-4">⚠️</div>
-          <h3 className="text-2xl font-bold text-white mb-2">Using Enhanced News Data</h3>
-          <p className="text-white/60 mb-4">{error}</p>
-          <button
-            onClick={() => fetchNews(selectedCategory)}
-            className="bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 px-6 py-3 rounded-lg font-bold hover:from-yellow-300 hover:to-orange-400 transition-all duration-300"
-          >
-            Refresh News
-          </button>
+          <h3 className="text-2xl font-bold theme-text-primary mb-2">Loading Latest News...</h3>
+          <p className="theme-text-secondary">Fetching updates from trusted crypto news sources</p>
         </div>
       ) : filteredNews.length === 0 ? (
         <div className="text-center py-20">
           <div className="text-6xl mb-4">📰</div>
-          <h3 className="text-2xl font-bold text-white mb-2">No News Found</h3>
-          <p className="text-white/60">Try adjusting your search or category filters</p>
+          <h3 className="text-2xl font-bold theme-text-primary mb-2">No News Found</h3>
+          <p className="theme-text-secondary">Try adjusting your search or category filters</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredNews.map((article) => (
-            <div key={article.id} className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl overflow-hidden hover:scale-105 transition-all duration-300 group">
+            <div key={article.id} className="theme-bg-card backdrop-blur-md theme-border-secondary border rounded-2xl overflow-hidden hover:scale-105 transition-all duration-300 group">
               {/* Article Image */}
               <div className="relative h-48 overflow-hidden">
                 <img
@@ -289,14 +304,14 @@ const News = () => {
                 
                 {/* Category Badge */}
                 <div className="absolute top-4 left-4">
-                  <span className="bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 px-3 py-1 rounded-full text-sm font-bold">
+                  <span className="bg-gradient-to-r from-blue-400 to-blue-600 text-white px-3 py-1 rounded-full text-sm font-bold">
                     {article.categories}
                   </span>
                 </div>
                 
                 {/* Time Badge */}
                 <div className="absolute top-4 right-4">
-                  <span className="bg-black/50 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm font-medium">
+                  <span className="theme-bg-overlay backdrop-blur-sm theme-text-primary px-3 py-1 rounded-full text-sm font-medium">
                     {formatTime(article.published_on)}
                   </span>
                 </div>
@@ -304,16 +319,16 @@ const News = () => {
 
               {/* Article Content */}
               <div className="p-6">
-                <h3 className="text-xl font-bold text-white mb-3 line-clamp-2 group-hover:text-yellow-400 transition-colors duration-300">
+                <h3 className="text-xl font-bold theme-text-primary mb-3 line-clamp-2 group-hover:text-blue-400 transition-colors duration-300">
                   {article.title}
                 </h3>
                 
-                <p className="text-white/80 text-sm mb-4 line-clamp-3 leading-relaxed">
+                <p className="theme-text-secondary text-sm mb-4 line-clamp-3 leading-relaxed">
                   {article.body}
                 </p>
                 
                 <div className="flex items-center justify-between">
-                  <span className="text-yellow-400 text-sm font-medium">
+                  <span className="text-blue-400 text-sm font-medium">
                     {article.source}
                   </span>
                   
@@ -321,7 +336,7 @@ const News = () => {
                     href={article.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 px-4 py-2 rounded-lg font-bold text-sm hover:from-yellow-300 hover:to-orange-400 transition-all duration-300 transform hover:scale-105"
+                    className="bg-gradient-to-r from-blue-400 to-blue-600 text-white px-4 py-2 rounded-lg font-bold text-sm hover:from-blue-300 hover:to-blue-500 transition-all duration-300 transform hover:scale-105"
                   >
                     Read More →
                   </a>
@@ -336,7 +351,7 @@ const News = () => {
       <div className="text-center mt-12">
         <button
           onClick={() => fetchNews(selectedCategory)}
-          className="bg-white/10 backdrop-blur-sm border border-white/20 px-8 py-4 rounded-full text-lg font-bold hover:bg-white/20 transition-all duration-300 transform hover:scale-105"
+          className="theme-bg-secondary backdrop-blur-sm theme-border-secondary border px-8 py-4 rounded-full text-lg font-bold hover:theme-bg-tertiary transition-all duration-300 transform hover:scale-105"
         >
           🔄 Refresh News
         </button>
@@ -344,14 +359,14 @@ const News = () => {
 
       {/* Footer Info */}
       <div className="text-center mt-16 py-8">
-        <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8">
-          <h3 className="text-2xl font-bold text-white mb-4">Stay Informed</h3>
-          <p className="text-white/60 mb-6 max-w-2xl mx-auto">
-            News is automatically updated every 5 minutes to keep you informed about the latest developments in the cryptocurrency and blockchain space.
+        <div className="theme-bg-card backdrop-blur-sm theme-border-secondary border rounded-3xl p-8">
+          <h3 className="text-2xl font-bold theme-text-primary mb-4">Stay Informed</h3>
+          <p className="theme-text-secondary mb-6 max-w-2xl mx-auto">
+            News is automatically updated every 10 minutes from trusted cryptocurrency news sources. Get the latest developments as they happen.
           </p>
-          <div className="flex flex-wrap justify-center gap-4 text-sm text-white/40">
-            <span>📰 Real-time Updates</span>
-            <span>🌐 Multiple Sources</span>
+          <div className="flex flex-wrap justify-center gap-4 text-sm theme-text-muted">
+            <span>📰 Trusted Sources</span>
+            <span>🌐 Multiple Outlets</span>
             <span>⚡ Auto-refresh</span>
             <span>🔍 Smart Filtering</span>
           </div>

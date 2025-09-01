@@ -193,9 +193,9 @@ const CreateCampaign = () => {
   };
 
   return (
-    <div className="relative z-10 max-w-4xl mx-auto mt-16 p-10 text-white">
-      <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-10 shadow-2xl">
-        <h2 className="text-4xl md:text-5xl font-extrabold mb-8 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent drop-shadow-2xl text-center">🎯 Create Campaign</h2>
+    <div className="relative z-10 max-w-4xl mx-auto mt-16 p-10 theme-text-primary">
+      <div className="theme-bg-card backdrop-blur-md theme-border-secondary border rounded-3xl p-10 theme-shadow-primary">
+        <h2 className="text-4xl md:text-5xl font-extrabold mb-8 bg-gradient-to-r from-blue-400 via-blue-500 to-blue-600 bg-clip-text text-transparent drop-shadow-2xl text-center">🎯 Create Campaign</h2>
         
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Campaign Information */}
@@ -203,14 +203,14 @@ const CreateCampaign = () => {
             <div className="space-y-6">
               {["title", "description", "goal"].map((field) => (
                 <div key={field}>
-                  <label className="block text-sm font-medium text-white/80 mb-2 capitalize">
+                  <label className="block text-sm font-medium theme-text-secondary mb-2 capitalize">
                     {field === "goal" ? "Funding Goal (ETH)" : field}
                   </label>
                   {field === "description" ? (
                     <textarea
                       name={field}
                       placeholder={field === "goal" ? "0.1" : `Enter ${field}...`}
-                      className="w-full p-4 rounded-xl bg-white/10 border-2 border-white/20 placeholder-white/40 text-lg focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:border-yellow-400 transition-all duration-300 resize-none backdrop-blur-sm"
+                      className="w-full p-4 rounded-xl theme-bg-secondary theme-border-secondary border-2 placeholder-theme-text-muted text-lg focus:outline-none focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400 transition-all duration-300 resize-none backdrop-blur-sm"
                       rows="4"
                       onChange={handleChange}
                       value={form[field]}
@@ -223,7 +223,7 @@ const CreateCampaign = () => {
                       step={field === "goal" ? "0.01" : undefined}
                       min={field === "goal" ? "0.01" : undefined}
                       placeholder={field === "goal" ? "0.1" : `Enter ${field}...`}
-                      className="w-full p-4 rounded-xl bg-white/10 border-2 border-white/20 placeholder-white/40 text-lg focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:border-yellow-400 transition-all duration-300 backdrop-blur-sm"
+                      className="w-full p-4 rounded-xl theme-bg-secondary theme-border-secondary border-2 placeholder-theme-text-muted text-lg focus:outline-none focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400 transition-all duration-300 backdrop-blur-sm"
                       onChange={handleChange}
                       value={form[field]}
                       required
@@ -234,29 +234,25 @@ const CreateCampaign = () => {
 
               {/* Category Selection */}
               <div>
-                <label className="block text-sm font-medium text-white/80 mb-2">
+                <label className="block text-sm font-medium theme-text-secondary mb-2">
                   Campaign Category *
                 </label>
                 <select
                   name="category"
-                  className="w-full p-4 rounded-xl bg-white/10 border-2 border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:border-yellow-400 transition-all duration-300 backdrop-blur-sm"
+                  className="w-full p-4 rounded-xl theme-bg-secondary border-2 border-gray-300 dark:border-gray-600 theme-text-primary focus:outline-none focus:ring-2 focus:ring-blue-400/50 focus:border-blue-500 transition-all duration-300 backdrop-blur-sm"
                   onChange={handleChange}
                   value={form.category}
                   required
-                  style={{
-                    color: 'white',
-                    backgroundColor: 'rgba(255, 255, 255, 0.1)'
-                  }}
                 >
-                  <option value="" disabled style={{ backgroundColor: '#1f2937', color: 'white' }}>Select a category</option>
+                  <option value="" disabled>Select a category</option>
                   {categories.map((cat) => (
-                    <option key={cat.value} value={cat.value} style={{ backgroundColor: '#1f2937', color: 'white' }}>
+                    <option key={cat.value} value={cat.value}>
                       {cat.label}
                     </option>
                   ))}
                 </select>
                 {form.category && (
-                  <p className="text-sm text-white/60 mt-2">
+                  <p className="text-sm theme-text-muted mt-2">
                     {categories.find(cat => cat.value === form.category)?.description}
                   </p>
                 )}
@@ -266,7 +262,7 @@ const CreateCampaign = () => {
             {/* Image Upload Section */}
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-white/80 mb-2">
+                <label className="block text-sm font-medium theme-text-secondary mb-2">
                   Campaign Images *
                 </label>
                 
@@ -274,8 +270,8 @@ const CreateCampaign = () => {
                 <div
                   className={`border-2 border-dashed rounded-xl p-6 text-center transition-all duration-300 cursor-pointer ${
                     isDragOver
-                      ? 'border-yellow-400 bg-yellow-400/10'
-                      : 'border-white/30 hover:border-white/50'
+                      ? 'border-blue-400 bg-blue-400/10'
+                      : 'theme-border-tertiary hover:theme-border-secondary'
                   }`}
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
@@ -283,10 +279,10 @@ const CreateCampaign = () => {
                   onClick={openFileSelector}
                 >
                   <div className="text-4xl mb-4">📸</div>
-                  <p className="text-white/80 mb-2">
+                  <p className="theme-text-secondary mb-2">
                     {isDragOver ? "Drop images here!" : "Drag & drop images or click to select"}
                   </p>
-                  <p className="text-sm text-white/60">
+                  <p className="text-sm theme-text-muted">
                     Supports: JPG, PNG, GIF (Max 5MB each)
                   </p>
                   <input
@@ -302,7 +298,7 @@ const CreateCampaign = () => {
 
               {/* Deadline Selection */}
               <div>
-                <label className="block text-sm font-medium text-white/80 mb-2">
+                <label className="block text-sm font-medium theme-text-secondary mb-2">
                   Campaign Deadline *
                 </label>
                 <div className="grid grid-cols-2 gap-3">
@@ -311,29 +307,21 @@ const CreateCampaign = () => {
                     onChange={handleDateChange}
                     placeholderText="Select Date"
                     minDate={new Date()}
-                    className="w-full p-3 rounded-lg bg-white/10 border-2 border-white/20 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:border-yellow-400 transition-all duration-300 backdrop-blur-sm"
+                    className="w-full p-3 rounded-lg theme-bg-secondary theme-border-secondary border-2 theme-text-primary placeholder-theme-text-muted focus:outline-none focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400 transition-all duration-300 backdrop-blur-sm"
                     wrapperClassName="w-full"
                     calendarClassName="!bg-gray-800 !border-white/20 !text-white"
                     popperClassName="!bg-gray-800 !border-white/20"
-                    style={{
-                      color: 'white',
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)'
-                    }}
                   />
                   <select
                     name="deadlineTime"
-                    className="w-full p-3 rounded-lg bg-white/10 border-2 border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:border-yellow-400 transition-all duration-300 backdrop-blur-sm"
+                    className="w-full p-3 rounded-lg theme-bg-secondary theme-border-secondary border-2 theme-text-primary focus:outline-none focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400 transition-all duration-300 backdrop-blur-sm"
                     onChange={handleChange}
                     value={form.deadlineTime}
                     required
-                    style={{
-                      color: 'white',
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)'
-                    }}
                   >
-                    <option value="" style={{ backgroundColor: '#1f2937', color: 'white' }}>Select Time</option>
+                    <option value="">Select Time</option>
                     {timeOptions.map((time) => (
-                      <option key={time.value} value={time.value} style={{ backgroundColor: '#1f2937', color: 'white' }}>
+                      <option key={time.value} value={time.value}>
                         {time.value}
                       </option>
                     ))}
@@ -343,14 +331,14 @@ const CreateCampaign = () => {
 
               {/* Upload Progress */}
               {uploadProgress > 0 && (
-                <div className="bg-white/10 rounded-lg p-4 backdrop-blur-sm">
-                  <div className="flex justify-between text-sm text-white/80 mb-2">
+                <div className="theme-bg-secondary rounded-lg p-4 backdrop-blur-sm">
+                  <div className="flex justify-between text-sm theme-text-secondary mb-2">
                     <span>Uploading...</span>
                     <span>{uploadProgress}%</span>
                   </div>
-                  <div className="w-full bg-white/20 rounded-full h-2">
+                  <div className="w-full theme-bg-tertiary rounded-full h-2">
                     <div
-                      className="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full transition-all duration-300"
+                      className="bg-gradient-to-r from-blue-400 to-blue-600 h-2 rounded-full transition-all duration-300"
                       style={{ width: `${uploadProgress}%` }}
                     ></div>
                   </div>
@@ -364,7 +352,7 @@ const CreateCampaign = () => {
             <button
               type="submit"
               disabled={uploadProgress > 0}
-              className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-300 hover:to-orange-400 disabled:from-gray-400 disabled:to-gray-500 px-12 py-4 rounded-full text-xl font-bold shadow-2xl hover:shadow-yellow-500/25 transition-all duration-300 transform hover:scale-105 disabled:transform-none disabled:cursor-not-allowed text-gray-900"
+              className="bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-300 hover:to-blue-500 disabled:from-gray-400 disabled:to-gray-500 px-12 py-4 rounded-full text-xl font-bold shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 transform hover:scale-105 disabled:transform-none disabled:cursor-not-allowed text-white"
             >
               {uploadProgress > 0 ? "Creating Campaign..." : "🚀 Launch Campaign"}
             </button>
